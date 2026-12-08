@@ -1,5 +1,6 @@
 import express from 'express'
 import { PUERTO } from './config.js'
+import { probarConexion } from './db.js'
 import { manejarErrores } from './errores.js'
 import rutasClientes from './rutas/clientes.js'
 import rutasPrestamos from './rutas/prestamos.js'
@@ -19,4 +20,5 @@ app.use(manejarErrores)
 
 app.listen(PUERTO, () => {
   console.log(`Servidor iniciado en http://localhost:${PUERTO}`)
+  probarConexion()
 })

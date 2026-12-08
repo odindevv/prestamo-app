@@ -4,6 +4,7 @@ import { CONEXION } from './config.js'
 const TIPO_NUMERIC = 1700
 const TIPO_DATE = 1082
 const TIPO_TIMESTAMP = 1114
+const ESPERA_MAXIMA_MS = 10000
 
 pg.types.setTypeParser(TIPO_NUMERIC, Number)
 pg.types.setTypeParser(TIPO_DATE, (valor) => valor)
@@ -12,11 +13,21 @@ pg.types.setTypeParser(TIPO_TIMESTAMP, (valor) => valor)
 export const pool = new pg.Pool({
   connectionString: CONEXION.url,
   ssl: CONEXION.usarSsl ? { rejectUnauthorized: false } : false,
+  connectionTimeoutMillis: ESPERA_MAXIMA_MS,
 })
 
 pool.on('error', (error) => {
   console.error(`Se perdió una conexión con la base de datos: ${error.code ?? error.name}`)
 })
+
+export async function probarConexion() {
+  try {
+    await pool.query('SELECT 1')
+    console.log('Conectado a la base de datos.')
+  } catch (error) {
+    console.error(`No se pudo conectar a la base de datos: ${error.code ?? error.message}`)
+  }
+}
 
 export async function enTransaccion(operacion) {
   const conexion = await pool.connect()
